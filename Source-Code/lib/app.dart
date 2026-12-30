@@ -6,6 +6,7 @@ import 'screens/appointments_screen.dart';
 import 'screens/auth/forgot_password_screen.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/auth/signup_screen.dart';
+import 'screens/explore_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/profile_screen.dart';
@@ -45,6 +46,7 @@ class _SpecialProAppState extends State<SpecialProApp> {
       builder: (context, _) {
         final screens = <Widget>[
           HomeScreen(state: _state),
+          const ExploreScreen(),
           RoutinesScreen(state: _state),
           ResourcesScreen(state: _state),
           AppointmentsScreen(state: _state),
