@@ -195,6 +195,18 @@ class ListingDetailScreen extends StatelessWidget {
                 const SizedBox(height: AppConstants.spaceLg),
               ],
 
+              // Map & location section (gracefully handles online/unavailable locations)
+              const SectionHeader(title: 'Map & location'),
+              _MapLocationCard(
+                address: listing.address,
+                distance: listing.distance,
+                onOpenDirections: (url) => _showActionFeedback(
+                  context,
+                  'Demo mode: Opening Google Maps ($url)',
+                ),
+              ),
+              const SizedBox(height: AppConstants.spaceLg),
+
               // Location, timings & contact details
               const SectionHeader(title: 'Location & contact details'),
               InfoCard(
@@ -235,6 +247,145 @@ class ListingDetailScreen extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _MapLocationCard extends StatelessWidget {
+  const _MapLocationCard({
+    required this.address,
+    required this.distance,
+    required this.onOpenDirections,
+  });
+
+  final String address;
+  final String distance;
+  final ValueChanged<String> onOpenDirections;
+
+  bool get _isRemote {
+    final lower = address.trim().toLowerCase();
+    return lower.contains('online') ||
+        lower.contains('remote') ||
+        lower.contains('video call');
+  }
+
+  bool get _hasPhysicalAddress => address.trim().isNotEmpty && !_isRemote;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    if (!_hasPhysicalAddress) {
+      return Card(
+        color: colors.surface,
+        child: Padding(
+          padding: const EdgeInsets.all(AppConstants.spaceMd),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: colors.secondaryContainer,
+                  borderRadius: BorderRadius.circular(AppConstants.radiusSm),
+                ),
+                child: Icon(
+                  _isRemote ? Icons.videocam_outlined : Icons.location_off_outlined,
+                  color: colors.onSecondaryContainer,
+                ),
+              ),
+              const SizedBox(width: AppConstants.spaceMd),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _isRemote
+                          ? 'Online service — no physical location'
+                          : 'Location information unavailable',
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      _isRemote
+                          ? 'Directions are not needed. Join using the session details provided.'
+                          : 'A verified street address has not been provided for this listing yet.',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    final mapsUrl =
+        'https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(address.trim())}';
+
+    return Card(
+      color: colors.surface,
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            height: 140,
+            color: colors.primaryContainer.withValues(alpha: 0.45),
+            padding: const EdgeInsets.all(AppConstants.spaceMd),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.map_outlined, size: 36, color: colors.primary),
+                const SizedBox(height: AppConstants.spaceXs),
+                Text(
+                  'Location preview (no verified map coordinates)',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(AppConstants.spaceMd),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  address,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  distance,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: AppConstants.spaceMd),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: FilledButton.icon(
+                    onPressed: () => onOpenDirections(mapsUrl),
+                    icon: const Icon(Icons.directions_rounded, size: 18),
+                    label: const Text('Open in Google Maps'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
