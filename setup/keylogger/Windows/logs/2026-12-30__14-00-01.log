@@ -14,4 +14,4 @@ _
 [Window: Windows Default Lock Screen - at 2026-12-30T14:34:13] _
 
 [Window: Extension: C/C++ - Common-Template - Visual Studio Code - at 2026-12-30T14:34:21] prompt_17_completecreate_a_notifications_screen_for_appoinment_updates,booking_confirmations,remainders,ans[BACKSPACE]d_impartant_announcements.display_notifications[BACKSPACE]_date_and_read/unread_st[BACKSPACE]tatus.add_options_to_mark_notifications_as_read_and_clear_them.use_local_demo_notifications_if_push_notification_services_are_unavailable.
-prompt_18_complete
+prompt_18_completecreate_an_admin_dashboard_to_manage_therapy_centres,special_schools,support_groups,user_feedback,and_appoinment_information.add_forms_to_create_,edit,and_manage_listings.prepare_the_applicatin[BACKSPACE]on_for_firebase_integration,but_do_not_add_credentials_or_assume_a_live_backend_is_configured.preserr[BACKSPACE][BACKSPACE]rve_local_demo_functionally_[BACKSPACE][BACKSPACE][BACKSPACE]ity_until_firebase_is_properly_configurd[BACKSPACE]ed.prompt_19_complete
