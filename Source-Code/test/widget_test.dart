@@ -4,8 +4,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rainwater_calculator/app.dart';
 
 void main() {
-  testWidgets('SpecialPro renders responsive navigation and home screen', (tester) async {
+  testWidgets('SpecialPro shows splash screen with logo and tagline', (tester) async {
     await tester.pumpWidget(const SpecialProApp());
+
+    expect(find.text('SpecialPro'), findsOneWidget);
+    expect(find.text('Every child deserves the right support'), findsOneWidget);
+  });
+
+  testWidgets('SpecialPro renders responsive navigation and home screen', (tester) async {
+    await tester.pumpWidget(const SpecialProApp(skipIntro: true));
 
     expect(find.text('SpecialPro'), findsOneWidget);
     expect(find.text('Home'), findsOneWidget);
@@ -16,7 +23,7 @@ void main() {
   });
 
   testWidgets('SpecialPro switches tabs on navigation tap', (tester) async {
-    await tester.pumpWidget(const SpecialProApp());
+    await tester.pumpWidget(const SpecialProApp(skipIntro: true));
 
     await tester.tap(find.text('Routines'));
     await tester.pumpAndSettle();
@@ -33,7 +40,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(const SpecialProApp());
+    await tester.pumpWidget(const SpecialProApp(skipIntro: true));
     expect(find.byType(NavigationRail), findsOneWidget);
   });
 }

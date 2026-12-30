@@ -1,6 +1,6 @@
 abstract final class AppConstants {
   static const String appName = 'SpecialPro';
-  static const String appTagline = 'Supporting families, every step of the way';
+  static const String appTagline = 'Every child deserves the right support';
 
   // Responsive layout breakpoints (logical pixels)
   static const double mobileBreakpoint = 600;
