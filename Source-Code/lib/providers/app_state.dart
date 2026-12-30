@@ -6,9 +6,19 @@ import '../models/resource_item.dart';
 import '../models/routine_item.dart';
 import '../services/sample_data_service.dart';
 
+enum UserRole {
+  parent('Parent'),
+  caregiver('Caregiver'),
+  therapist('Therapist');
+
+  const UserRole(this.label);
+  final String label;
+}
+
 class AppState extends ChangeNotifier {
   int _selectedIndex = 0;
   ThemeMode _themeMode = ThemeMode.system;
+  UserRole _selectedRole = UserRole.parent;
 
   final ChildProfile childProfile = SampleDataService.childProfile;
   final List<AppointmentItem> appointments = SampleDataService.appointments();
@@ -17,6 +27,7 @@ class AppState extends ChangeNotifier {
 
   int get selectedIndex => _selectedIndex;
   ThemeMode get themeMode => _themeMode;
+  UserRole get selectedRole => _selectedRole;
   List<RoutineItem> get routines => List.unmodifiable(_routines);
   List<ResourceItem> get resources => List.unmodifiable(_resources);
 
@@ -35,6 +46,12 @@ class AppState extends ChangeNotifier {
   void setThemeMode(ThemeMode mode) {
     if (_themeMode == mode) return;
     _themeMode = mode;
+    notifyListeners();
+  }
+
+  void setUserRole(UserRole role) {
+    if (_selectedRole == role) return;
+    _selectedRole = role;
     notifyListeners();
   }
 
