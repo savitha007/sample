@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/app_constants.dart';
 import '../models/support_listing.dart';
+import '../providers/favorites_store.dart';
 import '../utils/responsive.dart';
 import '../widgets/info_card.dart';
 import '../widgets/section_header.dart';
@@ -43,7 +44,33 @@ class ListingDetailScreen extends StatelessWidget {
         listing.website != null && listing.website!.trim().isNotEmpty;
 
     return Scaffold(
-      appBar: AppBar(title: Text(listing.name)),
+      appBar: AppBar(
+        title: Text(listing.name),
+        actions: [
+          ListenableBuilder(
+            listenable: FavoritesStore.instance,
+            builder: (context, _) {
+              final saved = FavoritesStore.instance.isFavorite(listing.id);
+              return IconButton(
+                tooltip: saved ? 'Remove from saved places' : 'Save place',
+                onPressed: () {
+                  FavoritesStore.instance.toggle(listing);
+                  _showActionFeedback(
+                    context,
+                    saved
+                        ? 'Removed from Saved Places'
+                        : 'Added to Saved Places',
+                  );
+                },
+                icon: Icon(
+                  saved ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                  color: saved ? colors.error : null,
+                ),
+              );
+            },
+          ),
+        ],
+      ),
       body: Align(
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
