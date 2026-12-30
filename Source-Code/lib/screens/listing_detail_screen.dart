@@ -20,11 +20,27 @@ class ListingDetailScreen extends StatelessWidget {
     };
   }
 
+  void _showActionFeedback(BuildContext context, String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final padding = Responsive.pagePadding(context);
+
+    final hasPhone = listing.phone.trim().isNotEmpty;
+    final hasEmail = listing.email != null && listing.email!.trim().isNotEmpty;
+    final hasWebsite =
+        listing.website != null && listing.website!.trim().isNotEmpty;
 
     return Scaffold(
       appBar: AppBar(title: Text(listing.name)),
@@ -35,6 +51,7 @@ class ListingDetailScreen extends StatelessWidget {
           child: ListView(
             padding: padding,
             children: [
+              // Header banner with category, rating, and description
               Card(
                 color: colors.primaryContainer,
                 child: Padding(
@@ -48,7 +65,8 @@ class ListingDetailScreen extends StatelessWidget {
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
                               color: colors.surface,
-                              borderRadius: BorderRadius.circular(AppConstants.radiusSm),
+                              borderRadius:
+                                  BorderRadius.circular(AppConstants.radiusSm),
                             ),
                             child: Icon(
                               _categoryIcon(listing.category),
@@ -89,43 +107,131 @@ class ListingDetailScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: AppConstants.spaceLg),
-              const SectionHeader(title: 'Location & contact'),
+              const SizedBox(height: AppConstants.spaceMd),
+
+              // Quick contact actions (shown only when details are available)
+              if (hasPhone || hasEmail || hasWebsite) ...[
+                Wrap(
+                  spacing: AppConstants.spaceSm,
+                  runSpacing: AppConstants.spaceSm,
+                  children: [
+                    if (hasPhone)
+                      FilledButton.icon(
+                        onPressed: () => _showActionFeedback(
+                          context,
+                          'Demo mode: Calling ${listing.phone}',
+                        ),
+                        icon: const Icon(Icons.call_rounded, size: 18),
+                        label: const Text('Call'),
+                      ),
+                    if (hasEmail)
+                      FilledButton.tonalIcon(
+                        onPressed: () => _showActionFeedback(
+                          context,
+                          'Demo mode: Emailing ${listing.email}',
+                        ),
+                        icon: const Icon(Icons.email_outlined, size: 18),
+                        label: const Text('Email'),
+                      ),
+                    if (hasWebsite)
+                      OutlinedButton.icon(
+                        onPressed: () => _showActionFeedback(
+                          context,
+                          'Demo mode: Opening ${listing.website}',
+                        ),
+                        icon: const Icon(Icons.language_rounded, size: 18),
+                        label: const Text('Website'),
+                        style: OutlinedButton.styleFrom(
+                          minimumSize: const Size(0, 48),
+                          shape: RoundedRectangleBorder(
+                            borderRadius:
+                                BorderRadius.circular(AppConstants.radiusMd),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppConstants.spaceLg),
+              ],
+
+              // Services
+              if (listing.highlights.isNotEmpty) ...[
+                const SectionHeader(title: 'Services & programs'),
+                Wrap(
+                  spacing: AppConstants.spaceSm,
+                  runSpacing: AppConstants.spaceSm,
+                  children: [
+                    for (final item in listing.highlights)
+                      Chip(
+                        label: Text(item),
+                        side: BorderSide.none,
+                        backgroundColor: colors.secondaryContainer,
+                        labelStyle: theme.textTheme.labelMedium?.copyWith(
+                          color: colors.onSecondaryContainer,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppConstants.spaceLg),
+              ],
+
+              // Facilities
+              if (listing.facilities.isNotEmpty) ...[
+                const SectionHeader(title: 'Facilities'),
+                Wrap(
+                  spacing: AppConstants.spaceSm,
+                  runSpacing: AppConstants.spaceSm,
+                  children: [
+                    for (final facility in listing.facilities)
+                      Chip(
+                        avatar: const Icon(Icons.check_circle_outline_rounded, size: 16),
+                        label: Text(facility),
+                        side: BorderSide.none,
+                        backgroundColor: colors.surfaceContainerHighest,
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppConstants.spaceLg),
+              ],
+
+              // Location, timings & contact details
+              const SectionHeader(title: 'Location & contact details'),
               InfoCard(
                 icon: Icons.location_on_outlined,
-                title: listing.distance,
+                title: 'Address (${listing.distance})',
                 subtitle: listing.address,
               ),
               const SizedBox(height: AppConstants.spaceSm),
               InfoCard(
                 icon: Icons.schedule_rounded,
-                title: 'Opening hours',
+                title: 'Available timings',
                 subtitle: listing.hours,
               ),
-              const SizedBox(height: AppConstants.spaceSm),
-              InfoCard(
-                icon: Icons.phone_outlined,
-                title: 'Phone',
-                subtitle: listing.phone,
-              ),
-              const SizedBox(height: AppConstants.spaceLg),
-              const SectionHeader(title: 'Available support'),
-              Wrap(
-                spacing: AppConstants.spaceSm,
-                runSpacing: AppConstants.spaceSm,
-                children: [
-                  for (final item in listing.highlights)
-                    Chip(
-                      label: Text(item),
-                      side: BorderSide.none,
-                      backgroundColor: colors.secondaryContainer,
-                      labelStyle: theme.textTheme.labelMedium?.copyWith(
-                        color: colors.onSecondaryContainer,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                ],
-              ),
+              if (hasPhone) ...[
+                const SizedBox(height: AppConstants.spaceSm),
+                InfoCard(
+                  icon: Icons.phone_outlined,
+                  title: 'Phone number',
+                  subtitle: listing.phone,
+                ),
+              ],
+              if (hasEmail) ...[
+                const SizedBox(height: AppConstants.spaceSm),
+                InfoCard(
+                  icon: Icons.email_outlined,
+                  title: 'Email address',
+                  subtitle: listing.email!,
+                ),
+              ],
+              if (hasWebsite) ...[
+                const SizedBox(height: AppConstants.spaceSm),
+                InfoCard(
+                  icon: Icons.language_rounded,
+                  title: 'Website',
+                  subtitle: listing.website!,
+                ),
+              ],
             ],
           ),
         ),

@@ -10,6 +10,9 @@ class SupportListing {
     required this.phone,
     required this.rating,
     required this.highlights,
+    this.email,
+    this.website,
+    this.facilities = const [],
   });
 
   final String id;
@@ -20,6 +23,9 @@ class SupportListing {
   final String distance;
   final String hours;
   final String phone;
+  final String? email;
+  final String? website;
   final String rating;
   final List<String> highlights;
+  final List<String> facilities;
 }
